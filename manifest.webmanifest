@@ -1,10 +1,17 @@
 {
-  "name": "Моє світло — черга 2.2",
+  "id": "./",
+  "name": "Моє світло — графік електропостачання",
   "short_name": "Моє світло",
+  "description": "Графік Миколаївобленерго, актуальні інтервали, статистика та нагадування.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#090d12",
   "theme_color": "#090d12",
   "lang": "uk",
-  "icons": []
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }
