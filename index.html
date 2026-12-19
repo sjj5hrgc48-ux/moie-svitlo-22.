@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <title>Моє світло · 2.2</title>
 </head>
 <body>
@@ -61,7 +61,7 @@
         <label class="queue-pill"><span class="sr-only">Черга</span><select id="homeQueue" aria-label="Вибрати чергу"></select></label>
       </div>
       <div class="hero-status">
-        <div class="status-symbol" id="statusSymbol" aria-hidden="true">ϟ</div>
+        <div class="status-symbol" id="statusSymbol" aria-hidden="true"><svg class="ui-icon ui-icon-solid"><use href="#icon-bolt"></use></svg></div>
         <div class="status-copy"><small>ПОТОЧНИЙ СТАН</small><strong id="current">Очікуємо дані</strong><span id="currentDetail">Офіційний графік ще завантажується</span></div>
       </div>
       <div class="next-change">
@@ -173,6 +173,6 @@
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="push-config.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
