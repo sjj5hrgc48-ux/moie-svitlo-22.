@@ -6,6 +6,7 @@ on:
     paths:
       - "package.json"
       - "main.cjs"
+      - "preload.cjs"
       - ".github/workflows/build-windows.yml"
 
 permissions:
