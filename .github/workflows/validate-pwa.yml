@@ -10,9 +10,12 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "icon.svg"
+      - "push-config.js"
+      - "push-worker/**"
       - "public-data/schedule.json"
       - "scripts/**"
       - ".github/workflows/validate-pwa.yml"
+      - ".github/workflows/deploy-push-worker.yml"
   workflow_dispatch:
 
 permissions:
@@ -40,3 +43,22 @@ jobs:
         env:
           TZ: Europe/Kyiv
         run: node scripts/smoke-pwa.mjs
+
+  validate-push-worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: push-worker
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Worker dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check Worker syntax
+        run: npm run check
+      - name: Run Worker unit tests
+        run: npm test
