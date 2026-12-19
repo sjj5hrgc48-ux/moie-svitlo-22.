@@ -12,27 +12,55 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    runs-on: windows-latest
+  prepare-source:
+    runs-on: ubuntu-latest
     steps:
-      - name: Check out source
+      - name: Check out source on Linux
         uses: actions/checkout@v4
         with:
-          path: moie-svitlo-22-app
+          path: source
+      - name: Package source for Windows runner
+        uses: actions/upload-artifact@v4
+        with:
+          name: moie-svitlo-source
+          path: source/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: prepare-source
+    runs-on: windows-latest
+    steps:
+      - name: Download source outside the problematic workspace
+        uses: actions/download-artifact@v4
+        with:
+          name: moie-svitlo-source
+          path: ${{ runner.temp }}\\moie-svitlo-22-app
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ runner.temp }}\\moie-svitlo-22-app\\package.json
       - name: Install dependencies
-        working-directory: moie-svitlo-22-app
+        working-directory: ${{ runner.temp }}\\moie-svitlo-22-app
         run: npm install
       - name: Build Windows installer and portable app
-        working-directory: moie-svitlo-22-app
+        working-directory: ${{ runner.temp }}\\moie-svitlo-22-app
         run: npm run dist
+      - name: Verify build outputs
+        working-directory: ${{ runner.temp }}\\moie-svitlo-22-app
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path dist -File
+          $files | Format-Table Name, Length
+          if (-not ($files.Name -match 'Setup.*\\.exe$')) { throw "NSIS installer EXE was not created." }
+          if (-not ($files.Name -match 'Portable.*\\.exe$')) { throw "Portable EXE was not created." }
       - name: Upload Windows files
         uses: actions/upload-artifact@v4
         with:
           name: Moie-Svitlo-2.2-Windows
-          path: moie-svitlo-22-app/dist/*
+          path: ${{ runner.temp }}\\moie-svitlo-22-app\\dist\\*.exe
           if-no-files-found: error
           retention-days: 30
