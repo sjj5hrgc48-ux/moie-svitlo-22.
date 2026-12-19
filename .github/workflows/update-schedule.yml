@@ -36,6 +36,23 @@ jobs:
           jq -n --slurpfile queues /tmp/queues.json --slurpfile times /tmp/times.json --slurpfile active /tmp/active.json \
             '{fetched_at:(now|todate),queues:$queues[0],time_series:$times[0],active:$active[0]}' > public-data/schedule.json
           jq -e '.queues and .time_series and .active' public-data/schedule.json >/dev/null
+
+          # Save one official record per Kyiv calendar day for the in-app history.
+          mkdir -p public-data/history
+          while IFS= read -r day_from; do
+            [ -n "$day_from" ] || continue
+            day_key=$(TZ=Europe/Kyiv date -d "$day_from" +%F)
+            day_json=$(jq -c --arg from "$day_from" '.[] | select(.from == $from)' /tmp/active.json)
+            jq -n \
+              --arg fetched_at "$(jq -r '.fetched_at' public-data/schedule.json)" \
+              --slurpfile queues /tmp/queues.json \
+              --slurpfile times /tmp/times.json \
+              --argjson day "$day_json" \
+              '{fetched_at:$fetched_at,queues:$queues[0],time_series:$times[0],active:[$day]}' \
+              > "public-data/history/$day_key.json"
+          done < <(jq -r '.[].from' /tmp/active.json)
+
+          find public-data/history -type f -name '*.json' -mtime +30 -delete
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
