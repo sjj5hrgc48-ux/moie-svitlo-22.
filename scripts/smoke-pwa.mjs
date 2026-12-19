@@ -40,7 +40,14 @@ assert.equal(w.document.querySelectorAll('#rows tr').length, 48, 'Schedule view 
 assert.equal(w.document.querySelectorAll('#homeQueue option').length, fixture.queues.length, 'All official queues should be selectable');
 assert.equal(w.document.querySelectorAll('#weeklyStats .week-row').length, 7, 'Statistics should render a seven-day view');
 assert.ok(w.document.querySelector('#current').textContent.length > 0, 'Dashboard must show a current status label');
-assert.ok(w.document.querySelectorAll('#dial path').length === 48, 'Daily dial should render 48 segments');
+assert.equal(w.document.querySelectorAll('#dial path').length, 48, 'Daily dial should render 48 segments');
+const symbols = new Set([...w.document.querySelectorAll('.icon-library symbol')].map(item => item.id));
+for (const use of w.document.querySelectorAll('.icon-library ~ main use, main use')) {
+  const reference = use.getAttribute('href');
+  assert.ok(reference?.startsWith('#') && symbols.has(reference.slice(1)), 'Every in-app SVG icon must resolve to an existing symbol');
+}
+assert.equal(w.document.querySelector('#pushBtn').disabled, true, 'Background Push must remain disabled until a server URL is configured');
+assert.equal(w.document.querySelector('#statusSymbol .ui-icon').getAttribute('viewBox'), '0 0 24 24', 'Status icon must use the standard 24px SVG coordinate system');
 
 const changed = JSON.parse(JSON.stringify(fixture));
 const changedRecord = changed.active[0].series.find(item => Number(item.outage_queue_id) === 17);
@@ -63,4 +70,4 @@ w.document.querySelector('#themeSelect').dispatchEvent(new w.Event('change', { b
 assert.equal(w.document.documentElement.getAttribute('data-theme'), 'light', 'Theme setting should apply');
 
 dom.window.close();
-console.log('PWA browser smoke test passed: dashboard, schedule, stats, queue switching, change detection and settings.');
+console.log('PWA browser smoke test passed: dashboard, schedule, stats, queue switching, change detection, icon references and Push guard.');
