@@ -1,0 +1,17 @@
+{
+  "name": "moie-svitlo-push-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check src/index.js && node --check src/schedule.js && node --check scripts/generate-vapid.mjs",
+    "generate-vapid": "node scripts/generate-vapid.mjs"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "2.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.102.0"
+  }
+}
