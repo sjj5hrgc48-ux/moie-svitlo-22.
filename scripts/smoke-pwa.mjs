@@ -47,8 +47,8 @@ for (const use of w.document.querySelectorAll('.icon-library ~ main use, main us
   assert.ok(reference?.startsWith('#') && symbols.has(reference.slice(1)), 'Every in-app SVG icon must resolve to an existing symbol');
 }
 assert.equal(w.document.querySelector('#pushBtn').disabled, true, 'Background Push must remain disabled until a server URL is configured');
-assert.equal(w.document.querySelector('#statusSymbol .ui-icon').getAttribute('viewBox'), '2 2 20 20', 'Status icon must use the standard 24px SVG coordinate system');
-assert.match(w.document.querySelector('#icon-bolt path').getAttribute('d'), /M12 2\.5 1\.5 13/, 'Bolt glyph must use the expanded visual area');
+assert.equal(w.document.querySelector('#statusSymbol .ui-icon').getAttribute('viewBox'), '0 0 24 24', 'Status icon must use the standard 24px SVG coordinate system');
+assert.match(w.document.querySelector('#icon-bolt path').getAttribute('d'), /M14 2\.5 4\.5 13/, 'Bolt glyph must use the expanded visual area');
 
 const changed = JSON.parse(JSON.stringify(fixture));
 const changedRecord = changed.active[0].series.find(item => Number(item.outage_queue_id) === 17);
