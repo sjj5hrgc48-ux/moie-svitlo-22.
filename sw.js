@@ -1,11 +1,12 @@
-const CACHE_NAME = 'moie-svitlo-v8';
+const CACHE_NAME = 'moie-svitlo-v9';
 const APP_SHELL = [
   './',
   './index.html',
   './style.css?v=8',
   './app.js?v=8',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './push-config.js'
 ];
 
 self.addEventListener('install', event => {
@@ -62,8 +63,7 @@ self.addEventListener('fetch', event => {
   event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
 });
 
-// The receiver is ready for standard Web Push. Delivery remains disabled until
-// a VAPID sender and subscription store are configured on the server.
+// Web Push receiver. The server component lives in push-worker/.
 self.addEventListener('push', event => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; }
