@@ -926,7 +926,7 @@
         syncPushPreferences();
       });
     });
-    $('.reminder-minute').forEach(input => input.addEventListener('change', () => {
+    $$('.reminder-minute').forEach(input => input.addEventListener('change', () => {
       prefs.reminderMinutes = $$('.reminder-minute:checked').map(item => Number(item.value)).sort((a, b) => a - b);
       savePrefs();
       syncPushPreferences();
