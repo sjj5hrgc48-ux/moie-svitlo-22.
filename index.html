@@ -1,12 +1,153 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090d12"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=7"><title>Моє світло · 2.2</title></head>
-<body><main class="app">
-<header><div class="brand"><div class="bolt">ϟ</div><div><small>ПЕРСОНАЛЬНИЙ ГРАФІК</small><h1>Моє світло <em>2.2</em></h1></div></div><button id="refresh" aria-label="Оновити">↻</button></header>
-<section class="hero"><div class="hero-line"><span class="dot"></span><span id="sourceState">ДАНІ ЩЕ НЕ ПІДКЛЮЧЕНІ</span><span class="tag">МИКОЛАЇВОБЛЕНЕРГО</span></div><div class="hero-status"><div><small>Черга</small><strong>2.2</strong></div><div class="right"><small>Поточний стан</small><b id="current">Очікуємо дані</b></div></div><div class="hero-foot"><span id="next">Після підключення джерела тут буде наступна зміна</span><b id="timer">—</b></div></section>
-<section class="notify-strip"><div><b>Сповіщення</b><small id="notifyState">Нагадування, поки сторінка відкрита</small></div><button id="notifyBtn" type="button">Увімкнути</button></section>
-<section class="date-head"><div><small>ГРАФІК НА ДАТУ</small><h2 id="dateTitle">Сьогодні</h2></div><input id="date" type="date"></section>
-<nav><button id="prev">‹ День назад</button><button id="today">Сьогодні</button><button id="nextDay">Наступний день ›</button></nav>
-<section class="card"><div class="card-head"><h3>Добовий графік</h3><span>24 години · 30 хв</span></div><div class="dial-wrap"><svg id="dial" viewBox="0 0 360 360" role="img" aria-label="Круговий графік черги 2.2"></svg><div class="dial-center"><small>ГРАФІКОВА ЧЕРГА</small><strong>2.2</strong><span id="dialStatus">Немає даних</span></div></div><div class="dial-summary" id="summary">Офіційний графік з’явиться після підключення джерела</div></section>
-<section class="card"><div class="card-head"><h3>Інтервали по 30 хвилин</h3><span>Черга 2.2</span></div><div class="table-box"><table><thead><tr><th>Час</th><th>Стан</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section class="legend-card"><h3>Позначення графіка</h3><div class="legend"><i style="background:#8fe47b"></i><span>Є світло</span></div><div class="legend"><i style="background:#f0e98b"></i><span>Відключення можливе</span></div><div class="legend"><i style="background:#c9a93c"></i><span>Заживлення / знеструмлення</span></div><div class="legend"><i style="background:#ef8998"></i><span>Прогнозоване відключення</span></div><div class="legend"><i style="background:#b93645"></i><span>Додаткове відключення</span></div><p class="legend-note">Кольори відповідають позначенням Миколаївобленерго. «Можливе» не означає гарантоване вимкнення.</p></section>
-<div class="warning"><b>Дані графіка</b><p>Показані офіційні інтервали для черги 2.2. Графік не гарантує фактичний стан живлення за резервних перемикань. Джерело: <a href="https://off.energy.mk.ua" target="_blank" rel="noopener">off.energy.mk.ua ↗</a>.</p></div><footer>МОЄ СВІТЛО · ЧЕРГА 2.2</footer></main><script src="app.js?v=7"></script></body></html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d12">
+  <meta name="description" content="Персональний графік електропостачання Миколаївобленерго. Черги, зміни, статистика та нагадування.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Моє світло">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css?v=8">
+  <title>Моє світло · 2.2</title>
+</head>
+<body>
+<main class="app" id="appRoot">
+  <header class="topbar">
+    <div class="brand">
+      <div class="bolt" aria-hidden="true">ϟ</div>
+      <div><small>ПЕРСОНАЛЬНИЙ ГРАФІК</small><h1>Моє світло <em>2.2</em></h1></div>
+    </div>
+    <div class="top-actions">
+      <button id="shareBtn" class="icon-button" type="button" aria-label="Поділитися">↗</button>
+      <button id="refresh" class="icon-button" type="button" aria-label="Оновити графік">↻</button>
+    </div>
+  </header>
+
+  <div class="source-line">
+    <span class="source-dot" id="sourceDot"></span>
+    <span id="sourceState" role="status" aria-live="polite">ЗАВАНТАЖЕННЯ ДАНИХ…</span>
+    <span id="updatedAt" class="updated-at"></span>
+  </div>
+
+  <section class="view active" id="view-home" aria-labelledby="homeTitle">
+    <h2 class="sr-only" id="homeTitle">Головна</h2>
+    <section class="hero">
+      <div class="hero-top">
+        <span class="eyebrow">ЗАРАЗ У ЧЕРЗІ</span>
+        <label class="queue-pill"><span class="sr-only">Черга</span><select id="homeQueue" aria-label="Вибрати чергу"></select></label>
+      </div>
+      <div class="hero-status">
+        <div class="status-symbol" id="statusSymbol" aria-hidden="true">ϟ</div>
+        <div class="status-copy"><small>ПОТОЧНИЙ СТАН</small><strong id="current">Очікуємо дані</strong><span id="currentDetail">Офіційний графік ще завантажується</span></div>
+      </div>
+      <div class="next-change">
+        <div><small id="nextLabel">НАСТУПНА ЗМІНА</small><strong id="nextTitle">Немає даних</strong><span id="nextAt">—</span></div>
+        <div class="countdown" id="timer" aria-live="off">—</div>
+      </div>
+      <div class="hero-bottom"><span id="todayDate"></span><span>Джерело: Миколаївобленерго</span></div>
+    </section>
+
+    <div class="metric-grid">
+      <article class="metric-card"><span class="metric-icon green-icon">●</span><div><small>ЗІ СВІТЛОМ</small><strong id="lightHours">—</strong><span>за графіком сьогодні</span></div></article>
+      <article class="metric-card"><span class="metric-icon red-icon">●</span><div><small>ВІДКЛЮЧЕННЯ</small><strong id="offHours">—</strong><span>підтверджені інтервали</span></div></article>
+      <article class="metric-card"><span class="metric-icon yellow-icon">◷</span><div><small>МОЖЛИВІ</small><strong id="uncertainHours">—</strong><span>не гарантовані вимкнення</span></div></article>
+      <article class="metric-card"><span class="metric-icon blue-icon">↻</span><div><small>ОНОВЛЕНО</small><strong id="refreshAge">—</strong><span>офіційні дані</span></div></article>
+    </div>
+
+    <section class="panel">
+      <div class="section-heading"><div><small>СЬОГОДНІ</small><h3>План на день</h3></div><button class="text-button" type="button" data-open-view="schedule">Увесь графік ›</button></div>
+      <div id="todayEvents" class="event-list"><div class="empty-state">Завантажуємо графік…</div></div>
+    </section>
+
+    <section class="panel tomorrow-panel">
+      <div class="section-heading"><div><small>НАСТУПНА ДОБА</small><h3>Що завтра</h3></div><button class="text-button" type="button" data-open-view="schedule" data-day-offset="1">Графік ›</button></div>
+      <div id="tomorrowPreview" class="tomorrow-preview"><span class="muted">Очікуємо офіційний графік</span></div>
+    </section>
+
+    <div class="notice-card"><span class="notice-icon">ⓘ</span><p>Це планові дані оператора системи розподілу. Фактичне живлення може відрізнятися через аварійні або оперативні перемикання.</p></div>
+    <div id="changeBanner" class="change-banner" hidden role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="view" id="view-schedule" aria-labelledby="scheduleHeading">
+    <div class="page-heading"><div><small>ОФІЦІЙНІ ІНТЕРВАЛИ</small><h2 id="scheduleHeading">Графік</h2></div><label class="queue-pill"><span class="sr-only">Черга</span><select id="scheduleQueue" aria-label="Вибрати чергу"></select></label></div>
+    <div class="date-toolbar">
+      <button id="prev" class="round-button" type="button" aria-label="Попередній день">‹</button>
+      <label class="date-label"><span id="dateTitle">Сьогодні</span><input id="date" type="date" aria-label="Вибрати дату"></label>
+      <button id="today" class="today-button" type="button">Сьогодні</button>
+      <button id="nextDay" class="round-button" type="button" aria-label="Наступний день">›</button>
+    </div>
+    <section class="panel chart-panel">
+      <div class="section-heading"><div><small>24 ГОДИНИ</small><h3>Добовий графік</h3></div><span class="tiny-note">48 інтервалів</span></div>
+      <div class="dial-wrap"><svg id="dial" viewBox="0 0 360 360" role="img" aria-label="Круговий графік електропостачання"></svg><div class="dial-center"><small>ЧЕРГА</small><strong id="dialQueue">2.2</strong><span id="dialStatus">Немає даних</span></div></div>
+      <div id="summary" class="dial-summary">Офіційний графік з’явиться після завантаження</div>
+      <div class="legend compact-legend">
+        <span><i class="legend-light"></i> Є світло</span>
+        <span><i class="legend-off"></i> Відключення</span>
+        <span><i class="legend-maybe"></i> Можливе</span>
+        <span><i class="legend-switch"></i> Перемикання</span>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><div><small>48 ПЕРІОДІВ</small><h3>Інтервали по 30 хвилин</h3></div></div>
+      <div class="table-box"><table><thead><tr><th>Час</th><th>Стан</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+  </section>
+
+  <section class="view" id="view-stats" aria-labelledby="statsHeading">
+    <div class="page-heading"><div><small>АНАЛІЗ ГРАФІКА</small><h2 id="statsHeading">Статистика</h2></div><label class="queue-pill"><span class="sr-only">Черга</span><select id="statsQueue" aria-label="Вибрати чергу"></select></label></div>
+    <section class="stats-highlight panel"><small>СЬОГОДНІ ЗА ГРАФІКОМ</small><strong id="statsTodayLight">—</strong><span>годин передбачено зі світлом</span><div class="stats-progress"><span id="statsTodayBar"></span></div><div class="stats-key"><span id="statsTodayOff">— відключення</span><span id="statsTodayMaybe">— можливі</span></div></section>
+    <section class="panel">
+      <div class="section-heading"><div><small>ОСТАННІ 7 ДІБ</small><h3>Графік за днями</h3></div></div>
+      <div id="weeklyStats" class="weekly-stats"><div class="empty-state">Збираємо архів графіків</div></div>
+      <p class="footnote">Статистика відображає опублікований графік, а не виміряний фактичний стан електромережі. Минулі дні будуть доступні з моменту запуску архіву.</p>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><div><small>ПОТОЧНА ДОБА</small><h3>Підсумок</h3></div></div>
+      <div id="statsBreakdown" class="breakdown"></div>
+    </section>
+  </section>
+
+  <section class="view" id="view-settings" aria-labelledby="settingsHeading">
+    <div class="page-heading"><div><small>НАЛАШТУВАННЯ</small><h2 id="settingsHeading">Персоналізація</h2></div></div>
+    <section class="panel settings-panel">
+      <div class="setting-group"><div><h3>Моя черга</h3><p>Вибери чергу, для якої показувати графік та нагадування.</p></div><label class="select-control"><span class="sr-only">Черга</span><select id="settingsQueue" aria-label="Моя черга"></select></label></div>
+      <div class="setting-group"><div><h3>Оформлення</h3><p>Вигляд інтерфейсу.</p></div><select id="themeSelect" class="settings-select"><option value="dark">Темне</option><option value="light">Світле</option><option value="system">Як у пристрої</option></select></div>
+      <div class="setting-group"><div><h3>Оновлення графіка</h3><p>Сайт перевіряє наявність нових даних автоматично. Серверний графік оновлюється приблизно кожні 5 хвилин.</p></div><select id="refreshSelect" class="settings-select"><option value="3">Кожні 3 хв</option><option value="5">Кожні 5 хв</option><option value="10">Кожні 10 хв</option></select></div>
+    </section>
+
+    <section class="panel settings-panel">
+      <div class="section-heading"><div><small>НАГАДУВАННЯ</small><h3>Сповіщення</h3></div><span id="notifyStatus" class="status-chip">Не ввімкнені</span></div>
+      <p class="settings-description">Нагадування спрацьовують, поки сторінка або встановлений вебзастосунок відкриті. Для Push-повідомлень із закритого застосунку потрібен окремий сервер надсилання.</p>
+      <button id="notifyBtn" class="primary-button" type="button">Увімкнути сповіщення</button>
+      <div class="setting-options">
+        <label class="check-row"><span><b>Наближається відключення</b><small>Нагадувати перед запланованим знеструмленням</small></span><input id="notifyOutage" type="checkbox"></label>
+        <label class="check-row"><span><b>Наближається заживлення</b><small>Нагадувати перед поверненням світла</small></span><input id="notifyRestore" type="checkbox"></label>
+        <label class="check-row"><span><b>Графік змінився</b><small>Повідомляти, коли оператор змінив інтервали</small></span><input id="notifyChanges" type="checkbox"></label>
+      </div>
+      <div class="reminder-picks"><b>Коли нагадувати</b><div class="chips"><label><input type="checkbox" value="5" class="reminder-minute"><span>За 5 хв</span></label><label><input type="checkbox" value="15" class="reminder-minute"><span>За 15 хв</span></label><label><input type="checkbox" value="30" class="reminder-minute"><span>За 30 хв</span></label></div></div>
+      <div id="pushInfo" class="push-info"><b>Фонові Push-повідомлення</b><p>Підтримка iPhone доступна для вебзастосунків, доданих на початковий екран, починаючи з iOS 16.4. Щоб вони надходили після закриття застосунку, потрібно під’єднати та перевірити сервер Push. Наразі цей сервер не налаштований.</p></div>
+    </section>
+
+    <section class="panel settings-panel">
+      <div class="section-heading"><div><small>ВСТАНОВЛЕННЯ</small><h3>На екран iPhone</h3></div></div>
+      <ol class="install-steps"><li>Відкрий цю сторінку в Safari.</li><li>Натисни «Поділитися».</li><li>Обери «На початковий екран» → «Додати».</li><li>Запускай «Моє світло» з нової іконки.</li></ol>
+      <button id="shareInstall" class="secondary-button" type="button">Показати адресу сайту</button>
+    </section>
+    <div class="source-credit">Джерело графіка: <a href="https://off.energy.mk.ua" target="_blank" rel="noopener noreferrer">Миколаївобленерго ↗</a></div>
+  </section>
+
+  <nav class="tabbar" aria-label="Основна навігація">
+    <button class="tab active" type="button" data-view="home"><span aria-hidden="true">⌂</span><small>Головна</small></button>
+    <button class="tab" type="button" data-view="schedule"><span aria-hidden="true">◷</span><small>Графік</small></button>
+    <button class="tab" type="button" data-view="stats"><span aria-hidden="true">▥</span><small>Статистика</small></button>
+    <button class="tab" type="button" data-view="settings"><span aria-hidden="true">⚙</span><small>Налаштування</small></button>
+  </nav>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js?v=8"></script>
+</body>
+</html>
