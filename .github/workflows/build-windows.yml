@@ -36,37 +36,33 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: moie-svitlo-source
-          path: ${{ runner.temp }}\\moie-svitlo-22-app
+          path: ${{ runner.temp }}\moie-svitlo-22-app
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install dependencies
-        working-directory: ${{ runner.temp }}\\moie-svitlo-22-app
+        working-directory: ${{ runner.temp }}\moie-svitlo-22-app
         run: npm install
       - name: Build Windows installer and portable app
-        working-directory: ${{ runner.temp }}\\moie-svitlo-22-app
+        working-directory: ${{ runner.temp }}\moie-svitlo-22-app
         run: npm run dist
       - name: Verify build outputs
-        working-directory: ${{ runner.temp }}\\moie-svitlo-22-app
+        working-directory: ${{ runner.temp }}\moie-svitlo-22-app
         shell: pwsh
         run: |
           $files = Get-ChildItem -Path dist -File
           $files | Format-Table Name, Length
-          if (-not ($files.Name -match 'Setup.*\\.exe$')) { throw "NSIS installer EXE was not created." }
-          if (-not ($files.Name | Where-Object { $_ -match '\\.exe
+          if (-not ($files | Where-Object { $_.Name -match 'Setup.*\.exe$' })) {
+            throw "NSIS installer EXE was not created."
+          }
+          if (-not ($files | Where-Object { $_.Name -match '\.exe$' -and $_.Name -notmatch 'Setup' })) {
+            throw "Portable EXE was not created."
+          }
       - name: Upload Windows files
         uses: actions/upload-artifact@v4
         with:
           name: Moie-Svitlo-2.2-Windows
-          path: ${{ runner.temp }}\\moie-svitlo-22-app\\dist\\*.exe
-          if-no-files-found: error
-          retention-days: 30
- -and $_ -notmatch 'Setup' })) { throw "Portable EXE was not created." }
-      - name: Upload Windows files
-        uses: actions/upload-artifact@v4
-        with:
-          name: Moie-Svitlo-2.2-Windows
-          path: ${{ runner.temp }}\\moie-svitlo-22-app\\dist\\*.exe
+          path: ${{ runner.temp }}\moie-svitlo-22-app\dist\*.exe
           if-no-files-found: error
           retention-days: 30
