@@ -161,6 +161,7 @@ function setWidgetMode(enabled) {
     win.setBounds(widgetBounds());
   } else {
     win.setMinimumSize(850, 650);
+    win.setMaximumSize(10000, 10000);
     win.setResizable(true);
     win.setMaximizable(true);
     win.setAlwaysOnTop(false);
