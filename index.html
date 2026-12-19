@@ -11,19 +11,37 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <title>Моє світло · 2.2</title>
 </head>
 <body>
+
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13.2 2.5 5.4 13h5.1l-.6 8.5L18.7 10h-5.2z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7"/></symbol>
+  <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/></symbol>
+  <symbol id="icon-power" viewBox="0 0 24 24"><path d="M12 2v9"/><path d="M6.1 5.8a8 8 0 1 0 11.8 0"/></symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v5M12 7.5h.01"/></symbol>
+  <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h3"/></symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20V11h4v9M10 20V4h4v16M16 20v-7h4v7M3 20h18"/></symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.8-1.6 2.8-1.3-.5a7.8 7.8 0 0 1-1.6.9l-.2 1.4h-3.2l-.2-1.4a7.8 7.8 0 0 1-1.6-.9l-1.3.5-1.6-2.8 1.1-.8a7.3 7.3 0 0 1 0-1.9l-1.1-.8 1.6-2.8 1.3.5a7.8 7.8 0 0 1 1.6-.9l.2-1.4h3.2l.2 1.4a7.8 7.8 0 0 1 1.6.9l1.3-.5 1.6 2.8-1.1.8a7.3 7.3 0 0 1 0 1.9Z"/></symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z"/></symbol>
+  <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1 .9-1.9 1.3-1.9 2.8M12 17h.01"/></symbol>
+  <symbol id="icon-arrows" viewBox="0 0 24 24"><path d="M4 8h15l-3-3M20 16H5l3 3"/></symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+</svg>
 <main class="app" id="appRoot">
   <header class="topbar">
     <div class="brand">
-      <div class="bolt" aria-hidden="true">ϟ</div>
+      <div class="bolt" aria-hidden="true"><svg class="ui-icon"><use href="#icon-bolt"></use></svg></div>
       <div><small>ПЕРСОНАЛЬНИЙ ГРАФІК</small><h1>Моє світло <em>2.2</em></h1></div>
     </div>
     <div class="top-actions">
-      <button id="shareBtn" class="icon-button" type="button" aria-label="Поділитися">↗</button>
-      <button id="refresh" class="icon-button" type="button" aria-label="Оновити графік">↻</button>
+      <button id="shareBtn" class="icon-button" type="button" aria-label="Поділитися"><svg class="ui-icon"><use href="#icon-share"></use></svg></button>
+      <button id="refresh" class="icon-button" type="button" aria-label="Оновити графік"><svg class="ui-icon"><use href="#icon-refresh"></use></svg></button>
     </div>
   </header>
 
@@ -52,10 +70,10 @@
     </section>
 
     <div class="metric-grid">
-      <article class="metric-card"><span class="metric-icon green-icon">●</span><div><small>ЗІ СВІТЛОМ</small><strong id="lightHours">—</strong><span>за графіком сьогодні</span></div></article>
-      <article class="metric-card"><span class="metric-icon red-icon">●</span><div><small>ВІДКЛЮЧЕННЯ</small><strong id="offHours">—</strong><span>підтверджені інтервали</span></div></article>
-      <article class="metric-card"><span class="metric-icon yellow-icon">◷</span><div><small>МОЖЛИВІ</small><strong id="uncertainHours">—</strong><span>не гарантовані вимкнення</span></div></article>
-      <article class="metric-card"><span class="metric-icon blue-icon">↻</span><div><small>ОНОВЛЕНО</small><strong id="refreshAge">—</strong><span>офіційні дані</span></div></article>
+      <article class="metric-card"><span class="metric-icon green-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-bolt"></use></svg></span><div><small>ЗІ СВІТЛОМ</small><strong id="lightHours">—</strong><span>за графіком сьогодні</span></div></article>
+      <article class="metric-card"><span class="metric-icon red-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-power"></use></svg></span><div><small>ВІДКЛЮЧЕННЯ</small><strong id="offHours">—</strong><span>підтверджені інтервали</span></div></article>
+      <article class="metric-card"><span class="metric-icon yellow-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-clock"></use></svg></span><div><small>МОЖЛИВІ</small><strong id="uncertainHours">—</strong><span>не гарантовані вимкнення</span></div></article>
+      <article class="metric-card"><span class="metric-icon blue-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-refresh"></use></svg></span><div><small>ОНОВЛЕНО</small><strong id="refreshAge">—</strong><span>офіційні дані</span></div></article>
     </div>
 
     <section class="panel">
@@ -68,17 +86,17 @@
       <div id="tomorrowPreview" class="tomorrow-preview"><span class="muted">Очікуємо офіційний графік</span></div>
     </section>
 
-    <div class="notice-card"><span class="notice-icon">ⓘ</span><p>Це планові дані оператора системи розподілу. Фактичне живлення може відрізнятися через аварійні або оперативні перемикання.</p></div>
+    <div class="notice-card"><span class="notice-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-info"></use></svg></span><p>Це планові дані оператора системи розподілу. Фактичне живлення може відрізнятися через аварійні або оперативні перемикання.</p></div>
     <div id="changeBanner" class="change-banner" hidden role="status" aria-live="polite"></div>
   </section>
 
   <section class="view" id="view-schedule" aria-labelledby="scheduleHeading">
     <div class="page-heading"><div><small>ОФІЦІЙНІ ІНТЕРВАЛИ</small><h2 id="scheduleHeading">Графік</h2></div><label class="queue-pill"><span class="sr-only">Черга</span><select id="scheduleQueue" aria-label="Вибрати чергу"></select></label></div>
     <div class="date-toolbar">
-      <button id="prev" class="round-button" type="button" aria-label="Попередній день">‹</button>
+      <button id="prev" class="round-button" type="button" aria-label="Попередній день"><svg class="ui-icon"><use href="#icon-arrows"></use></svg></button>
       <label class="date-label"><span id="dateTitle">Сьогодні</span><input id="date" type="date" aria-label="Вибрати дату"></label>
       <button id="today" class="today-button" type="button">Сьогодні</button>
-      <button id="nextDay" class="round-button" type="button" aria-label="Наступний день">›</button>
+      <button id="nextDay" class="round-button" type="button" aria-label="Наступний день"><svg class="ui-icon"><use href="#icon-arrows"></use></svg></button>
     </div>
     <section class="panel chart-panel">
       <div class="section-heading"><div><small>24 ГОДИНИ</small><h3>Добовий графік</h3></div><span class="tiny-note">48 інтервалів</span></div>
@@ -129,7 +147,11 @@
         <label class="check-row"><span><b>Графік змінився</b><small>Повідомляти, коли оператор змінив інтервали</small></span><input id="notifyChanges" type="checkbox"></label>
       </div>
       <div class="reminder-picks"><b>Коли нагадувати</b><div class="chips"><label><input type="checkbox" value="5" class="reminder-minute"><span>За 5 хв</span></label><label><input type="checkbox" value="15" class="reminder-minute"><span>За 15 хв</span></label><label><input type="checkbox" value="30" class="reminder-minute"><span>За 30 хв</span></label></div></div>
-      <div id="pushInfo" class="push-info"><b>Фонові Push-повідомлення</b><p>Підтримка iPhone доступна для вебзастосунків, доданих на початковий екран, починаючи з iOS 16.4. Щоб вони надходили після закриття застосунку, потрібно під’єднати та перевірити сервер Push. Наразі цей сервер не налаштований.</p></div>
+      <div id="pushInfo" class="push-info">
+        <div class="push-heading"><b>Фонові Push-повідомлення</b><span id="pushStatus" class="status-chip">Перевіряємо</span></div>
+        <p id="pushInfoText">Для роботи після закриття застосунку потрібен окремий сервер Push. Перевіряємо його доступність.</p>
+        <button id="pushBtn" class="secondary-button push-button" type="button" disabled>Сервер Push не підключений</button>
+      </div>
     </section>
 
     <section class="panel settings-panel">
@@ -141,13 +163,14 @@
   </section>
 
   <nav class="tabbar" aria-label="Основна навігація">
-    <button class="tab active" type="button" data-view="home"><span aria-hidden="true">⌂</span><small>Головна</small></button>
-    <button class="tab" type="button" data-view="schedule"><span aria-hidden="true">◷</span><small>Графік</small></button>
-    <button class="tab" type="button" data-view="stats"><span aria-hidden="true">▥</span><small>Статистика</small></button>
-    <button class="tab" type="button" data-view="settings"><span aria-hidden="true">⚙</span><small>Налаштування</small></button>
+    <button class="tab active" type="button" data-view="home"><svg class="ui-icon" aria-hidden="true"><use href="#icon-home"></use></svg><small>Головна</small></button>
+    <button class="tab" type="button" data-view="schedule"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><small>Графік</small></button>
+    <button class="tab" type="button" data-view="stats"><svg class="ui-icon" aria-hidden="true"><use href="#icon-chart"></use></svg><small>Статистика</small></button>
+    <button class="tab" type="button" data-view="settings"><svg class="ui-icon" aria-hidden="true"><use href="#icon-settings"></use></svg><small>Налаштування</small></button>
   </nav>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="app.js?v=8"></script>
+<script src="push-config.js"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
