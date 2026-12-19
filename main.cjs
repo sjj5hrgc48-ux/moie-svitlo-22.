@@ -161,7 +161,6 @@ function setWidgetMode(enabled) {
     win.setBounds(widgetBounds());
   } else {
     win.setMinimumSize(850, 650);
-    win.setMaximumSize(0, 0);
     win.setResizable(true);
     win.setMaximizable(true);
     win.setAlwaysOnTop(false);
@@ -272,7 +271,6 @@ function createTray() {
 
 app.whenReady().then(() => {
   app.setAppUserModelId('ua.moiesvitlo.queue22');
-  ipcMain.on('moie:hide', () => {});
   createWindow();
   createTray();
   app.on('activate', () => createWindow());
