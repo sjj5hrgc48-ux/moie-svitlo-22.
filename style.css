@@ -2,3 +2,5 @@
 .dial-wrap{width:min(100%,340px);aspect-ratio:1;overflow:visible;padding:2px}.dial-wrap svg{width:100%;height:auto;overflow:visible}.table-box{max-height:440px;overscroll-behavior:contain}table{table-layout:fixed}th:first-child,td:first-child{width:27%;white-space:nowrap}th:nth-child(2),td:nth-child(2){width:39%}th:nth-child(3),td:nth-child(3){width:34%}td{overflow-wrap:anywhere}.state{line-height:1.35}
 
 .legend-note{font-size:11px;line-height:1.45;color:#94a4b3;margin:14px 0 0}.legend{gap:12px}.legend i{flex:0 0 14px;width:14px;height:14px}
+
+.notify-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111a24;border:1px solid #263443;border-radius:14px;padding:12px 14px;margin:0 0 16px}.notify-strip b{display:block;font-size:13px}.notify-strip small{display:block;font-size:10px;letter-spacing:0;margin-top:4px;font-weight:500}.notify-strip button{border:1px solid #365443;background:#17352e;color:#9ce9b8;border-radius:10px;padding:9px 12px;font-weight:700}.current-row td{background:#1b2d32}.current-row td:first-child{border-left:3px solid #8fe47b}
