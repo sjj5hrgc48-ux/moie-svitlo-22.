@@ -6,7 +6,7 @@ const NAMES={ENABLE:'Світло є',OFF:'Відключення',SURE_OFF:'П�
 function localDate(s){const d=new Date(s);return isNaN(d)?'':iso(d)}
 function label(v){return new Date(v+'T12:00:00').toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})}
 function dayFor(v){return days.find(d=>localDate(d.from)===v)||days.find(d=>String(d.date||'').slice(0,10)===v)||null}
-function stateFor(day,slotId){if(!day)return null;const rows=day.series||day.schedule||[];const x=rows.find(z=>Number(z.time_series_id??z.timeSeriesId??z.slot_id)===Number(slotId)&&Number(z.outage_queue_id??z.outageQueueId)===Number(queueId));return x?(x.type||x.status||'UNKNOWN').toUpperCase():null}
+function stateFor(day,slotId){if(!day)return null;const rows=day.series||day.schedule||[];const x=rows.find(z=>Number(z.time_series_id??z.timeSeriesId??z.slot_id)===Number(slotId)&&Number(z.outage_queue_id??z.outageQueueId)===Number(queueId));return x?(x.type||x.status||'UNKNOWN').toUpperCase():'ENABLE'}
 function slotList(){return [...slotById.entries()].sort((a,b)=>a[1].start.localeCompare(b[1].start))}
 function slotsFor(day){return slotList().map(([id,s])=>({id,start:s.start.slice(0,5),end:s.end.slice(0,5),state:stateFor(day,id)}))}
 function stateText(s){return NAMES[s]|| (s?'Статус: '+s:'Немає даних')}
