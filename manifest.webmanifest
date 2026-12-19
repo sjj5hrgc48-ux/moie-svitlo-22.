@@ -1,0 +1,10 @@
+{
+  "name": "Моє світло — черга 2.2",
+  "short_name": "Моє світло",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "lang": "uk",
+  "icons": []
+}
