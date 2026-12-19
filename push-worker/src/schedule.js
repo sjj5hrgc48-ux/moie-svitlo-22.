@@ -8,7 +8,7 @@ function asArray(value) {
 }
 
 function parseMinutes(value) {
-  const match = /^(\\d{1,2}):(\\d{2})/.exec(String(value || ''));
+  const match = /^(\d{1,2}):(\d{2})/.exec(String(value || ''));
   if (!match) return null;
   const hours = Number(match[1]);
   const minutes = Number(match[2]);
