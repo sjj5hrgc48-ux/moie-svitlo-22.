@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s),date=$('#date'),pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const API='https://off.energy.mk.ua/api';
 let queueId=null,slotById=new Map(),days=[],lastLoaded=null,refreshTimer=null;
-const COLORS={ENABLE:'#8fe47b',OFF:'#b93645',SURE_OFF:'#ef8998',PROBABLY_OFF:'#c9a93c',POSSIBLE_OUTAGE:'#f0e98b',SWITCH:'#b9a65a',SWITCHING:'#b9a65a',UNKNOWN:'#273442'};
-const NAMES={ENABLE:'Є світло',OFF:'Додаткове відключення',SURE_OFF:'Прогнозоване відключення',PROBABLY_OFF:'Заживлення / знеструмлення',POSSIBLE_OUTAGE:'Відключення можливе',SWITCH:'Заживлення / знеструмлення',SWITCHING:'Заживлення / знеструмлення'};
+const COLORS={ENABLE:'#8fe47b',OFF:'#b93645',SURE_OFF:'#ef8998',PROBABLY_OFF:'#ef8998',POSSIBLE_OUTAGE:'#f0e98b',SWITCH:'#b9a65a',SWITCHING:'#b9a65a',UNKNOWN:'#273442'};
+const NAMES={ENABLE:'Є світло',OFF:'Додаткове відключення',SURE_OFF:'Прогнозоване відключення',PROBABLY_OFF:'Прогнозоване відключення',POSSIBLE_OUTAGE:'Відключення можливе',SWITCH:'Заживлення / знеструмлення',SWITCHING:'Заживлення / знеструмлення'};
 function localDate(s){const d=new Date(s);return isNaN(d)?'':iso(d)}
 function label(v){return new Date(v+'T12:00:00').toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})}
 function dayFor(v){return days.find(d=>localDate(d.from)===v)||days.find(d=>String(d.date||'').slice(0,10)===v)||null}
