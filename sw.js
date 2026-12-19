@@ -2,8 +2,8 @@ const CACHE_NAME = 'moie-svitlo-v9';
 const APP_SHELL = [
   './',
   './index.html',
-  './style.css?v=8',
-  './app.js?v=8',
+  './style.css?v=9',
+  './app.js?v=9',
   './manifest.webmanifest',
   './icon.svg',
   './push-config.js'
