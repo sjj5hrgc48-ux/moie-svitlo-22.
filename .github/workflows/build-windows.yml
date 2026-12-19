@@ -17,19 +17,22 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          path: moie-svitlo-22-app
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install dependencies
+        working-directory: moie-svitlo-22-app
         run: npm install
       - name: Build Windows installer and portable app
+        working-directory: moie-svitlo-22-app
         run: npm run dist
       - name: Upload Windows files
         uses: actions/upload-artifact@v4
         with:
           name: Moie-Svitlo-2.2-Windows
-          path: dist/*
+          path: moie-svitlo-22-app/dist/*
           if-no-files-found: error
           retention-days: 30
