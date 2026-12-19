@@ -4,7 +4,7 @@ import { buildQueueTimeline, fingerprintText, stateLabel, transitionEvents } fro
 const SUBSCRIPTION_PREFIX = 'sub:';
 const SUBSCRIPTION_TTL_SECONDS = 60 * 60 * 24 * 120;
 const RATE_LIMIT_PER_MINUTE = 20;
-const VALID_QUEUE = /^[1-6]\\.[1-2]$/;
+const VALID_QUEUE = /^[1-6]\.[1-2]$/;
 
 function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
@@ -195,7 +195,7 @@ async function handleUnsubscribe(request, env) {
 async function handleRequest(request, env) {
   const headers = corsHeaders(request, env);
   const url = new URL(request.url);
-  const path = url.pathname.replace(/\\/+$/, '') || '/';
+  const path = url.pathname.replace(/\/+$/, '') || '/';
 
   if (request.method === 'OPTIONS') {
     if (request.headers.get('Origin') !== (env.APP_ORIGIN || 'https://sjj5hrgc48-ux.github.io')) {
@@ -205,11 +205,11 @@ async function handleRequest(request, env) {
   }
   if (path === '/health' && request.method === 'GET') {
     const ready = !!(env.SUBSCRIPTIONS && env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
-    return json({ ok: true, pushReady: ready, storageReady: !!env.SUBSCRIPTIONS });
+    return withHeaders(json({ ok: true, pushReady: ready, storageReady: !!env.SUBSCRIPTIONS }), headers);
   }
   if (path === '/config' && request.method === 'GET') {
     const enabled = !!(env.SUBSCRIPTIONS && env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
-    return json({ enabled, publicKey: enabled ? env.VAPID_PUBLIC_KEY : null });
+    return withHeaders(json({ enabled, publicKey: enabled ? env.VAPID_PUBLIC_KEY : null }), headers);
   }
   if (path === '/subscribe' && request.method === 'POST') {
     return withHeaders(await handleSubscribe(request, env), headers);
@@ -217,7 +217,7 @@ async function handleRequest(request, env) {
   if (path === '/subscribe' && request.method === 'DELETE') {
     return withHeaders(await handleUnsubscribe(request, env), headers);
   }
-  return json({ error: 'Not found' }, 404, headers);
+  return withHeaders(json({ error: 'Not found' }, 404), headers);
 }
 
 function withHeaders(response, extraHeaders) {
@@ -258,9 +258,11 @@ async function runScheduledAlerts(env) {
     const fingerprint = await sha256Hex(fingerprintText(timeline));
     let lastFingerprint = record.lastFingerprint || null;
     let subscriptionGone = false;
+    let shouldPersist = false;
 
     if (!lastFingerprint) {
       lastFingerprint = fingerprint;
+      shouldPersist = true;
     } else if (lastFingerprint !== fingerprint) {
       if (record.preferences.notifyChanges !== false) {
         const result = await sendPush(env, record.subscription, {
@@ -274,9 +276,11 @@ async function runScheduledAlerts(env) {
           subscriptionGone = true;
         } else if (result.sent) {
           lastFingerprint = fingerprint;
+          shouldPersist = true;
         }
       } else {
         lastFingerprint = fingerprint;
+        shouldPersist = true;
       }
     }
     if (subscriptionGone) continue;
@@ -299,18 +303,23 @@ async function runScheduledAlerts(env) {
           subscriptionGone = true;
           break;
         }
-        if (result.sent) sentReminders.add(dedupeKey);
+        if (result.sent) {
+          sentReminders.add(dedupeKey);
+          shouldPersist = true;
+        }
       }
       if (subscriptionGone) break;
     }
     if (subscriptionGone) continue;
 
-    await env.SUBSCRIPTIONS.put(key, JSON.stringify({
-      ...record,
-      lastFingerprint,
-      sentReminders: [...sentReminders].slice(-100),
-      updatedAt: new Date().toISOString()
-    }), { expirationTtl: SUBSCRIPTION_TTL_SECONDS });
+    if (shouldPersist) {
+      await env.SUBSCRIPTIONS.put(key, JSON.stringify({
+        ...record,
+        lastFingerprint,
+        sentReminders: [...sentReminders].slice(-100),
+        updatedAt: new Date().toISOString()
+      }), { expirationTtl: SUBSCRIPTION_TTL_SECONDS });
+    }
   }
 }
 
