@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { runScheduledAlerts } from '../src/index.js';
+import worker, { buildNotification, runScheduledAlerts } from '../src/index.js';
 import { buildQueueTimeline, fingerprintText } from '../src/schedule.js';
 
 const origin = 'https://sjj5hrgc48-ux.github.io';
@@ -108,4 +108,17 @@ test('first scheduled check stores its baseline fingerprint exactly once', async
   } finally {
     globalThis.fetch = oldFetch;
   }
+});
+
+test('each selected reminder lead gets a clear message and a distinct notification tag', () => {
+  const event = {
+    kind: 'outage',
+    startMs: Date.parse('2099-01-01T10:00:00.000Z'),
+    state: 'OFF'
+  };
+  const early = buildNotification(event, '2.2', 15);
+  const near = buildNotification(event, '2.2', 5);
+  assert.match(early.body, /Через 15 хв/);
+  assert.match(near.body, /Через 5 хв/);
+  assert.notEqual(early.tag, near.tag);
 });
