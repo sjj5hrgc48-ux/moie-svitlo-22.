@@ -8,7 +8,7 @@
   const REMINDERS_KEY = 'moie-svitlo-reminders-v8';
   const SNAPSHOT_PREFIX = 'moie-svitlo-snapshot-v8-';
   const APP_URL = 'https://sjj5hrgc48-ux.github.io/moie-svitlo-22./';
-  const PUSH_API_URL = String(window.MOIE_PUSH_API_URL || '').trim().replace(/\\/+$/, '');
+  const PUSH_API_URL = String(window.MOIE_PUSH_API_URL || '').trim().replace(/\/+$/, '');
   let pushServerConfig = null;
   let pushSubscription = null;
 
@@ -736,8 +736,11 @@
     try {
       const config = await pushRequest('/config');
       pushServerConfig = config;
-      if (config.enabled && serviceWorkerRegistration?.pushManager) {
+      if (config.enabled && typeof config.publicKey === 'string' && config.publicKey.length > 40 && serviceWorkerRegistration?.pushManager) {
         pushSubscription = await serviceWorkerRegistration.pushManager.getSubscription();
+        if (pushSubscription) await syncPushPreferences();
+      } else if (config.enabled) {
+        pushServerConfig = { enabled: false };
       }
     } catch (error) {
       console.warn('Сервер Push поки недоступний:', error);
