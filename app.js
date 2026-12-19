@@ -564,6 +564,7 @@
     banner.hidden = false;
     clearTimeout(changeNoticeTimer);
     changeNoticeTimer = setTimeout(() => { banner.hidden = true; }, 12000);
+    showToast('Графік оновлено: змінено інтервалів — ' + changes.length + '.');
     if (prefs.notifyChanges && notificationPermission === 'granted') {
       sendNotification('Графік черги ' + prefs.queueName + ' змінено', p.textContent, 'schedule-change-' + first.date + '-' + Date.now());
     }
@@ -734,7 +735,7 @@
     const slots = getSlotsForDay(findDay(todayKey()));
     if (!slots.length) return;
     const nowIndex = Math.floor((new Date().getHours() * 60 + new Date().getMinutes()) / 30);
-    const remaining = slots.slice(nowIndex).filter(s => s.state === 'OFF' || s.state === 'SURE_OFF').length;
+    const remaining = getRuns(slots).filter(run => run.endMin > nowIndex * 30 && (run.state === 'OFF' || run.state === 'SURE_OFF')).length;
     try {
       if (remaining && navigator.setAppBadge) await navigator.setAppBadge(remaining);
       else if (navigator.clearAppBadge) await navigator.clearAppBadge();
