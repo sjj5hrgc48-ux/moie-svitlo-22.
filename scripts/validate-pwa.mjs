@@ -21,8 +21,8 @@ const requiredIds = [...app.matchAll(/\$\(['"]#([A-Za-z][\w-]*)['"]/g)].map(matc
 const missingIds = [...new Set(requiredIds)].filter(id => !ids.has(id));
 assert.deepEqual(missingIds, [], 'app.js references missing HTML ids: ' + missingIds.join(', '));
 
-assert.match(html, /style\.css\?v=9/, 'HTML must request the current stylesheet version');
-assert.match(html, /app\.js\?v=9/, 'HTML must request the current script version');
+assert.match(html, /style\.css\?v=10/, 'HTML must request the current stylesheet version');
+assert.match(html, /app\.js\?v=10/, 'HTML must request the current script version');
 assert.match(read('sw.js'), /moie-svitlo-v10/, 'Service worker cache must be versioned');
 assert.ok(fs.existsSync('icon.svg'), 'App icon file is missing');
 assert.match(html, /push-config\.js/, 'Push API configuration script must be loaded');
