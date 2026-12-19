@@ -1,0 +1,36 @@
+name: Validate iPhone PWA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "app.js"
+      - "style.css"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "icon.svg"
+      - "public-data/schedule.json"
+      - "scripts/**"
+      - ".github/workflows/validate-pwa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check sw.js
+      - name: Validate PWA markup, assets and schedule data
+        run: node scripts/validate-pwa.mjs
