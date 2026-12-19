@@ -8,6 +8,18 @@
   const REMINDERS_KEY = 'moie-svitlo-reminders-v8';
   const SNAPSHOT_PREFIX = 'moie-svitlo-snapshot-v8-';
   const APP_URL = 'https://sjj5hrgc48-ux.github.io/moie-svitlo-22./';
+  const PUSH_API_URL = String(window.MOIE_PUSH_API_URL || '').trim().replace(/\\/+$/, '');
+  let pushServerConfig = null;
+  let pushSubscription = null;
+
+  function iconMarkup(name) {
+    return '<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-' + name + '"></use></svg>';
+  }
+  function base64UrlToBytes(value) {
+    const normalized = String(value).replace(/-/g, '+').replace(/_/g, '/');
+    const binary = atob(normalized + '='.repeat((4 - normalized.length % 4) % 4));
+    return Uint8Array.from(binary, character => character.charCodeAt(0));
+  }
   const DEFAULT_PREFS = {
     queueName: '2.2',
     theme: 'dark',
@@ -293,7 +305,7 @@
       $('#current').textContent = 'Очікуємо дані';
       $('#currentDetail').textContent = 'Для цієї доби немає опублікованого графіка';
       $('#statusSymbol').className = 'status-symbol';
-      $('#statusSymbol').textContent = 'ϟ';
+      $('#statusSymbol').innerHTML = iconMarkup('bolt');
       $('#nextTitle').textContent = 'Немає даних';
       $('#nextAt').textContent = '—';
       $('#timer').textContent = '—';
@@ -319,7 +331,7 @@
               ? 'Період позначений як відключення'
               : 'Перехідний інтервал за графіком';
       $('#statusSymbol').className = 'status-symbol' + (categoryNow === 'off' ? ' off' : categoryNow === 'maybe' ? ' maybe' : '');
-      $('#statusSymbol').textContent = categoryNow === 'light' ? 'ϟ' : categoryNow === 'off' ? '◌' : categoryNow === 'switch' ? '↻' : '?';
+      $('#statusSymbol').innerHTML = iconMarkup(categoryNow === 'light' ? 'bolt' : categoryNow === 'off' ? 'moon' : categoryNow === 'switch' ? 'arrows' : categoryNow === 'maybe' ? 'clock' : 'help');
       const next = info.next;
       if (next) {
         const target = timeAt(key, next.startMin);
@@ -509,6 +521,7 @@
     $('#notifyChanges').checked = !!prefs.notifyChanges;
     $$('.reminder-minute').forEach(input => { input.checked = prefs.reminderMinutes.includes(Number(input.value)); });
     updateNotificationStatus();
+    updatePushUI();
   }
   function setView(name) {
     const valid = ['home', 'schedule', 'stats', 'settings'].includes(name) ? name : 'home';
@@ -526,6 +539,7 @@
     populateQueueSelects();
     renderAll();
     processReminders();
+    syncPushPreferences();
   }
 
   function currentSnapshot() {
@@ -650,6 +664,134 @@
       button.textContent = 'Увімкнути сповіщення';
       status.textContent = 'Не ввімкнені';
       status.classList.remove('allowed');
+    }
+  }
+  function pushPreferences() {
+    return {
+      queueName: prefs.queueName,
+      notifyOutage: !!prefs.notifyOutage,
+      notifyRestore: !!prefs.notifyRestore,
+      notifyChanges: !!prefs.notifyChanges,
+      reminderMinutes: prefs.reminderMinutes.filter(value => [5, 15, 30].includes(Number(value))).map(Number)
+    };
+  }
+  function updatePushUI() {
+    const button = $('#pushBtn');
+    const status = $('#pushStatus');
+    const info = $('#pushInfoText');
+    if (!button || !status || !info) return;
+    if (!PUSH_API_URL) {
+      button.disabled = true;
+      button.textContent = 'Сервер Push ще не підключений';
+      status.textContent = 'Не налаштовано';
+      status.classList.remove('allowed');
+      info.textContent = 'Сервер Push підготовлено в проєкті, але його ще потрібно розгорнути в Cloudflare та вказати адресу сервера. До цього фонові сповіщення не надсилатимуться.';
+      return;
+    }
+    if (!pushServerConfig?.enabled) {
+      button.disabled = true;
+      button.textContent = 'Сервер Push недоступний';
+      status.textContent = 'Недоступний';
+      status.classList.remove('allowed');
+      info.textContent = 'Не вдалося підтвердити сервер Push. Локальні сповіщення залишаються доступними, якщо застосунок відкритий.';
+      return;
+    }
+    const supported = !!(serviceWorkerRegistration?.pushManager && 'Notification' in window);
+    button.disabled = !supported;
+    button.textContent = pushSubscription ? 'Вимкнути фонові Push' : 'Підключити фонові Push';
+    status.textContent = pushSubscription ? 'Підключені' : (supported ? 'Готові до підключення' : 'Не підтримуються');
+    status.classList.toggle('allowed', !!pushSubscription);
+    info.textContent = pushSubscription
+      ? 'Цей пристрій зареєстрований для отримання сповіщень після закриття застосунку. Налаштування черги й типів повідомлень синхронізуються автоматично.'
+      : 'Після підключення сервер надсилатиме сповіщення про зміни графіка та вибрані нагадування. На iPhone застосунок має бути доданий на початковий екран.';
+  }
+  async function pushRequest(path, method = 'GET', body = null) {
+    const response = await fetch(PUSH_API_URL + path, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Помилка сервера Push: ' + response.status);
+    return data;
+  }
+  async function syncPushPreferences() {
+    if (!PUSH_API_URL || !pushSubscription || !pushServerConfig?.enabled) return;
+    try {
+      await pushRequest('/subscribe', 'POST', {
+        subscription: pushSubscription.toJSON(),
+        preferences: pushPreferences()
+      });
+    } catch (error) {
+      console.warn('Не вдалося оновити налаштування Push:', error);
+    }
+  }
+  async function setupPushStatus() {
+    if (!PUSH_API_URL) {
+      updatePushUI();
+      return;
+    }
+    try {
+      const config = await pushRequest('/config');
+      pushServerConfig = config;
+      if (config.enabled && serviceWorkerRegistration?.pushManager) {
+        pushSubscription = await serviceWorkerRegistration.pushManager.getSubscription();
+      }
+    } catch (error) {
+      console.warn('Сервер Push поки недоступний:', error);
+      pushServerConfig = { enabled: false };
+    }
+    updatePushUI();
+  }
+  async function togglePushSubscription() {
+    if (!PUSH_API_URL || !pushServerConfig?.enabled || !serviceWorkerRegistration?.pushManager) return;
+    try {
+      if (pushSubscription) {
+        await pushRequest('/subscribe', 'DELETE', { endpoint: pushSubscription.endpoint });
+        await pushSubscription.unsubscribe();
+        pushSubscription = null;
+        updatePushUI();
+        showToast('Фонові Push-повідомлення вимкнено для цього пристрою.');
+        return;
+      }
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !isInstalledPWA()) {
+        showToast('На iPhone спочатку додай застосунок на початковий екран і відкрий його з іконки.');
+        return;
+      }
+      if (!('Notification' in window) || !('PushManager' in window)) {
+        showToast('Цей браузер не підтримує Web Push.');
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      notificationPermission = permission;
+      updateNotificationStatus();
+      if (permission !== 'granted') {
+        showToast('Дозвіл на сповіщення не надано.');
+        return;
+      }
+      const registration = serviceWorkerRegistration;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: base64UrlToBytes(pushServerConfig.publicKey)
+      });
+      try {
+        await pushRequest('/subscribe', 'POST', {
+          subscription: subscription.toJSON(),
+          preferences: pushPreferences()
+        });
+      } catch (error) {
+        await subscription.unsubscribe().catch(() => {});
+        throw error;
+      }
+      pushSubscription = subscription;
+      updatePushUI();
+      await sendNotification('Push-повідомлення підключено', 'Цей пристрій готовий отримувати фонові сповіщення.', 'moie-push-connected');
+      showToast('Фонові Push-повідомлення підключено.');
+    } catch (error) {
+      console.error('Помилка підключення Push:', error);
+      showToast(error.message || 'Не вдалося підключити Push-повідомлення.');
+      updatePushUI();
     }
   }
   async function sendNotification(title, body, tag) {
@@ -777,13 +919,16 @@
       $('#' + id).addEventListener('change', event => {
         prefs[id] = event.target.checked;
         savePrefs();
+        syncPushPreferences();
       });
     });
-    $$('.reminder-minute').forEach(input => input.addEventListener('change', () => {
+    $('.reminder-minute').forEach(input => input.addEventListener('change', () => {
       prefs.reminderMinutes = $$('.reminder-minute:checked').map(item => Number(item.value)).sort((a, b) => a - b);
       savePrefs();
+      syncPushPreferences();
     }));
     $('#notifyBtn').addEventListener('click', enableNotifications);
+    $('#pushBtn').addEventListener('click', togglePushSubscription);
     $('#shareBtn').addEventListener('click', shareApp);
     $('#shareInstall').addEventListener('click', shareApp);
     document.addEventListener('visibilitychange', () => {
