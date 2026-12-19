@@ -580,7 +580,7 @@
     clearTimeout(changeNoticeTimer);
     changeNoticeTimer = setTimeout(() => { banner.hidden = true; }, 12000);
     showToast('Графік оновлено: змінено інтервалів — ' + changes.length + '.');
-    if (prefs.notifyChanges && notificationPermission === 'granted') {
+    if (prefs.notifyChanges && notificationPermission === 'granted' && !pushSubscription) {
       sendNotification('Графік черги ' + prefs.queueName + ' змінено', p.textContent, 'schedule-change-' + first.date + '-' + Date.now());
     }
   }
@@ -857,7 +857,7 @@
     return events;
   }
   function processReminders() {
-    if (notificationPermission !== 'granted' || !prefs.reminderMinutes.length) return;
+    if (notificationPermission !== 'granted' || !prefs.reminderMinutes.length || pushSubscription) return;
     const sent = readJSON(REMINDERS_KEY, []);
     const sentSet = new Set(Array.isArray(sent) ? sent : []);
     const now = Date.now();
