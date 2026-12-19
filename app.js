@@ -13,7 +13,7 @@
   let pushSubscription = null;
 
   function iconMarkup(name) {
-    return '<svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-' + name + '"></use></svg>';
+    return '<svg class="ui-icon' + (name === 'bolt' ? ' ui-icon-solid' : '') + '" aria-hidden="true" focusable="false"><use href="#icon-' + name + '"></use></svg>';
   }
   function base64UrlToBytes(value) {
     const normalized = String(value).replace(/-/g, '+').replace(/_/g, '/');
@@ -331,6 +331,7 @@
               ? 'Період позначений як відключення'
               : 'Перехідний інтервал за графіком';
       $('#statusSymbol').className = 'status-symbol' + (categoryNow === 'off' ? ' off' : categoryNow === 'maybe' ? ' maybe' : '');
+      $('#statusSymbol').className = 'status-symbol' + (categoryNow === 'off' ? ' off' : categoryNow === 'maybe' ? ' maybe' : categoryNow === 'switch' ? ' switch' : '');
       $('#statusSymbol').innerHTML = iconMarkup(categoryNow === 'light' ? 'bolt' : categoryNow === 'off' ? 'moon' : categoryNow === 'switch' ? 'arrows' : categoryNow === 'maybe' ? 'clock' : 'help');
       const next = info.next;
       if (next) {
@@ -959,6 +960,7 @@
     try {
       serviceWorkerRegistration = await navigator.serviceWorker.register('./sw.js');
       await navigator.serviceWorker.ready;
+      await setupPushStatus();
     } catch (error) {
       console.warn('Service Worker недоступний:', error);
     }
