@@ -26,7 +26,7 @@ a{color:var(--accent)}
 .icon-library{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 .ui-icon{display:block;width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bolt{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:#17352e;color:#79e7b3}
-.bolt .ui-icon{width:25px;height:25px;fill:currentColor;stroke:none}
+.bolt .ui-icon{width:25px;height:25px;fill:currentColor;stroke:none}.ui-icon-solid{fill:currentColor;stroke:none}
 .brand small,.eyebrow,.source-line,.section-heading small,.page-heading small,.metric-card small,.status-copy small,.next-change small,.stats-highlight>small{font-size:9px;letter-spacing:1.25px;font-weight:800;color:var(--muted)}
 h1{font-size:21px;line-height:1.1;margin:4px 0 0;font-weight:760;letter-spacing:-.45px}
 h1 em{font-style:normal;color:var(--accent)}
@@ -50,7 +50,7 @@ h1 em{font-style:normal;color:var(--accent)}
 .queue-pill select{appearance:none;border:0;outline:0;background:transparent;color:#e9f4ee;font-weight:800;font-size:13px;padding:4px 16px 4px 2px;min-width:45px;background-image:linear-gradient(45deg,transparent 50%,#b6cbbd 50%),linear-gradient(135deg,#b6cbbd 50%,transparent 50%);background-position:calc(100% - 5px) 50%,calc(100% - 1px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .queue-pill option{color:#15212b;background:#fff}
 .hero-status{justify-content:flex-start;gap:13px;margin:20px 0 17px}
-.status-symbol{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:17px;background:rgba(143,228,123,.13);border:1px solid rgba(143,228,123,.22);color:#a9ef9a}.status-symbol .ui-icon{width:27px;height:27px;stroke-width:1.9}.status-symbol .ui-icon:has(use[href="#icon-bolt"]){fill:currentColor;stroke:none}
+.status-symbol{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:17px;background:rgba(143,228,123,.13);border:1px solid rgba(143,228,123,.22);color:#a9ef9a}.status-symbol .ui-icon{width:27px;height:27px;stroke-width:1.9}.status-symbol .ui-icon-solid{fill:currentColor;stroke:none}
 .status-symbol.off{background:rgba(239,137,152,.13);border-color:rgba(239,137,152,.24);color:#ff9caa}
 .status-symbol.maybe{background:rgba(240,233,139,.13);border-color:rgba(240,233,139,.24);color:#f4e99c}.status-symbol.switch{background:rgba(201,169,60,.13);border-color:rgba(201,169,60,.24);color:var(--amber)}
 .status-copy{min-width:0}
