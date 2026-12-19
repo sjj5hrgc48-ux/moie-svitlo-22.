@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "moie-svitlo-push",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-19",
+  "workers_dev": true,
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SUBSCRIPTIONS"
+    }
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://sjj5hrgc48-ux.github.io",
+    "SCHEDULE_URL": "https://sjj5hrgc48-ux.github.io/moie-svitlo-22./public-data/schedule.json",
+    "VAPID_SUBJECT": "https://sjj5hrgc48-ux.github.io"
+  },
+  "secrets": {
+    "required": ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"]
+  },
+  "observability": {
+    "enabled": true
+  }
+}
