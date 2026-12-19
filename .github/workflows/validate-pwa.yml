@@ -28,9 +28,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install browser-test dependency
+        run: npm install --no-save --no-package-lock jsdom@26
       - name: Check JavaScript syntax
         run: |
           node --check app.js
           node --check sw.js
       - name: Validate PWA markup, assets and schedule data
         run: node scripts/validate-pwa.mjs
+      - name: Run browser smoke tests
+        env:
+          TZ: Europe/Kyiv
+        run: node scripts/smoke-pwa.mjs
