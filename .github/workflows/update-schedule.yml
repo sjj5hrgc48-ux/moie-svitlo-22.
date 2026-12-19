@@ -1,0 +1,45 @@
+name: Update official outage schedule
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-outage-data
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch official schedule
+        run: |
+          set -euo pipefail
+          mkdir -p public-data
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 \
+            -H "Accept: application/json" -H "User-Agent: MoieSvitlo-2.2" \
+            https://off.energy.mk.ua/api/outage-queue/by-type/3 -o /tmp/queues.json
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 \
+            -H "Accept: application/json" -H "User-Agent: MoieSvitlo-2.2" \
+            https://off.energy.mk.ua/api/schedule/time-series -o /tmp/times.json
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 \
+            -H "Accept: application/json" -H "User-Agent: MoieSvitlo-2.2" \
+            https://off.energy.mk.ua/api/v2/schedule/active -o /tmp/active.json
+          jq -n --slurpfile queues /tmp/queues.json --slurpfile times /tmp/times.json --slurpfile active /tmp/active.json \
+            '{fetched_at:(now|todate),queues:$queues[0],time_series:$times[0],active:$active[0]}' > public-data/schedule.json
+          jq -e '.queues and .time_series and .active' public-data/schedule.json >/dev/null
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public-data/schedule.json
+          if git diff --cached --quiet; then
+            echo "No schedule changes"
+          else
+            git commit -m "Update official outage schedule"
+            git push
+          fi
