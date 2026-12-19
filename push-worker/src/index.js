@@ -116,7 +116,7 @@ async function loadSchedule(env) {
   return data;
 }
 
-function buildNotification(event, queueName) {
+export function buildNotification(event, queueName, leadMinutes) {
   const date = new Date(event.startMs).toLocaleString('uk-UA', {
     timeZone: 'Europe/Kyiv',
     day: 'numeric',
@@ -127,8 +127,8 @@ function buildNotification(event, queueName) {
   const outage = event.kind === 'outage';
   return {
     title: outage ? 'Наближається відключення' : 'Наближається заживлення',
-    body: 'Черга ' + queueName + ': ' + date + ' — ' + stateLabel(event.state) + '.',
-    tag: 'moie-' + event.kind + '-' + queueName + '-' + event.startMs,
+    body: (Number.isFinite(Number(leadMinutes)) ? 'Через ' + Number(leadMinutes) + ' хв. — ' : '') + 'черга ' + queueName + ': ' + date + ' — ' + stateLabel(event.state) + '.',
+    tag: 'moie-' + event.kind + '-' + queueName + '-' + event.startMs + (Number.isFinite(Number(leadMinutes)) ? '-' + Number(leadMinutes) : ''),
     url: './'
   };
 }
@@ -297,7 +297,7 @@ async function runScheduledAlerts(env) {
         const reminderAt = event.startMs - Number(lead) * 60000;
         const dedupeKey = queueName + '|' + event.startMs + '|' + event.state + '|' + lead;
         if (now < reminderAt || now >= reminderAt + 180000 || sentReminders.has(dedupeKey)) continue;
-        const result = await sendPush(env, record.subscription, buildNotification(event, queueName));
+        const result = await sendPush(env, record.subscription, buildNotification(event, queueName, Number(lead)));
         if (result.gone) {
           await env.SUBSCRIPTIONS.delete(key);
           subscriptionGone = true;
