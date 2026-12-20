@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-20T21:16:59Z",
+  "fetched_at": "2026-12-20T22:01:13Z",
   "queues": [
     {
       "id": 14,
@@ -7,16 +7,16 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
       "id": 15,
       "name": "1.2",
       "type_id": 3,
-      "enabled": 1,
+      "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
@@ -25,7 +25,7 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
@@ -34,7 +34,7 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
@@ -43,7 +43,7 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
@@ -52,7 +52,7 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
@@ -61,7 +61,7 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
@@ -70,7 +70,7 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
@@ -79,16 +79,16 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
       "id": 25,
       "name": "5.2",
       "type_id": 3,
-      "enabled": 1,
+      "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
@@ -97,7 +97,7 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     },
     {
@@ -106,7 +106,7 @@
       "type_id": 3,
       "enabled": 0,
       "created_at": null,
-      "updated_at": "2026-12-20T19:59:45.000000Z",
+      "updated_at": "2026-12-20T21:33:08.000000Z",
       "deleted": 0
     }
   ],
